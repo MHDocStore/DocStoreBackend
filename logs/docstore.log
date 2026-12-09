@@ -1,0 +1,11 @@
+2026-05-03 01:22:44.727 [HikariPool-1:housekeeper] WARN  com.zaxxer.hikari.pool.HikariPool.[run]:825 [] - HikariPool-1 - Thread starvation or clock leap detected (housekeeper delta=4h14m26s797ms373µs400ns).
+2026-05-03 02:09:51.491 [tomcat-handler-12] DEBUG o.s.security.web.FilterChainProxy.[doFilterInternal]:227 [] - Securing OPTIONS /api/v1/auth/login
+2026-05-03 02:09:51.578 [tomcat-handler-13] DEBUG o.s.security.web.FilterChainProxy.[doFilterInternal]:227 [] - Securing POST /api/v1/auth/login
+2026-05-03 02:09:51.589 [tomcat-handler-13] DEBUG o.s.s.w.a.AnonymousAuthenticationFilter.[defaultWithAnonymous]:119 [] - Set SecurityContextHolder to anonymous SecurityContext
+2026-05-03 02:09:51.616 [tomcat-handler-13] DEBUG o.s.security.web.FilterChainProxy.[lambda$doFilterInternal$3]:231 [] - Secured POST /api/v1/auth/login
+2026-05-03 02:09:57.597 [tomcat-handler-15] DEBUG o.s.security.web.FilterChainProxy.[doFilterInternal]:227 [] - Securing POST /api/v1/auth/login
+2026-05-03 02:09:57.599 [tomcat-handler-15] DEBUG o.s.s.w.a.AnonymousAuthenticationFilter.[defaultWithAnonymous]:119 [] - Set SecurityContextHolder to anonymous SecurityContext
+2026-05-03 02:09:57.599 [tomcat-handler-15] DEBUG o.s.security.web.FilterChainProxy.[lambda$doFilterInternal$3]:231 [] - Secured POST /api/v1/auth/login
+2026-05-03 02:10:02.834 [tomcat-handler-17] DEBUG o.s.security.web.FilterChainProxy.[doFilterInternal]:227 [] - Securing POST /api/v1/auth/login
+2026-05-03 02:10:02.837 [tomcat-handler-17] DEBUG o.s.s.w.a.AnonymousAuthenticationFilter.[defaultWithAnonymous]:119 [] - Set SecurityContextHolder to anonymous SecurityContext
+2026-05-03 02:10:02.838 [tomcat-handler-17] DEBUG o.s.security.web.FilterChainProxy.[lambda$doFilterInternal$3]:231 [] - Secured POST /api/v1/auth/login

@@ -1,0 +1,70 @@
+name: Backup Supabase DB to S3
+
+on:
+  schedule:
+    # Runs daily at 03:00 UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch: {}
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        env: [stg] # add 'prod' back once SUPABASE_PROD_DB_* secrets are set
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo apt-get install -y curl ca-certificates
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client-17
+
+      - name: Dump database
+        env:
+          ENV_UPPER: ${{ matrix.env == 'prod' && 'PROD' || 'STG' }}
+          SUPABASE_PROD_DB_HOST: ${{ secrets.SUPABASE_PROD_DB_HOST }}
+          SUPABASE_PROD_DB_PORT: ${{ secrets.SUPABASE_PROD_DB_PORT }}
+          SUPABASE_PROD_DB_NAME: ${{ secrets.SUPABASE_PROD_DB_NAME }}
+          SUPABASE_PROD_DB_USER: ${{ secrets.SUPABASE_PROD_DB_USER }}
+          SUPABASE_PROD_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+          SUPABASE_STG_DB_HOST: ${{ secrets.SUPABASE_STG_DB_HOST }}
+          SUPABASE_STG_DB_PORT: ${{ secrets.SUPABASE_STG_DB_PORT }}
+          SUPABASE_STG_DB_NAME: ${{ secrets.SUPABASE_STG_DB_NAME }}
+          SUPABASE_STG_DB_USER: ${{ secrets.SUPABASE_STG_DB_USER }}
+          SUPABASE_STG_DB_PASSWORD: ${{ secrets.SUPABASE_STG_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # Secrets are named SUPABASE_PROD_DB_* / SUPABASE_STG_DB_*
+          eval "PGHOST=\${SUPABASE_${ENV_UPPER}_DB_HOST}"
+          eval "PGPORT=\${SUPABASE_${ENV_UPPER}_DB_PORT}"
+          eval "PGDATABASE=\${SUPABASE_${ENV_UPPER}_DB_NAME}"
+          eval "PGUSER=\${SUPABASE_${ENV_UPPER}_DB_USER}"
+          eval "PGPASSWORD=\${SUPABASE_${ENV_UPPER}_DB_PASSWORD}"
+          export PGHOST PGPORT PGDATABASE PGUSER PGPASSWORD
+
+          TIMESTAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          FILE="docstore_${{ matrix.env }}_backup_${TIMESTAMP}.sql.gz"
+          echo "BACKUP_FILE=${FILE}" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump --no-owner --no-privileges --format=plain | gzip > "${FILE}"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Upload backup to S3
+        run: |
+          set -euo pipefail
+          aws s3 cp "${BACKUP_FILE}" \
+            "s3://${{ secrets.AWS_S3_BUCKET }}/backups/${{ matrix.env }}/${BACKUP_FILE}"
+
+      - name: Clean up local dump
+        if: always()
+        run: rm -f docstore_*_backup_*.sql.gz

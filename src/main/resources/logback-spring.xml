@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- ============================================================ -->
+    <!-- Single console appender for everything, including the        -->
+    <!-- banner-fenced request/response block from                    -->
+    <!-- RequestResponseLoggingFilter (logger "http.access").         -->
+    <!-- Railway (and any other 12-factor host) captures stdout, so   -->
+    <!-- there's no file appender here: writing to disk would just    -->
+    <!-- be lost on every redeploy/restart.                           -->
+    <!--                                                              -->
+    <!-- Two variants of the same appender, chosen by Spring profile: -->
+    <!--   - NOT "prod" (local dev): ANSI colors for the IDE console  -->
+    <!--   - "prod" (Railway): plain text, so downloaded logs have no -->
+    <!--     escape-code junk. All ANSI codes are stripped, including -->
+    <!--     the ones AnsiOutput puts inside the message (banners and -->
+    <!--     colored bodies).                                          -->
+    <!-- ============================================================ -->
+
+    <springProfile name="local">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%clr(%d{HH:mm:ss.SSS}){faint} %clr(%-5level) %clr(%replace(%logger){'^(?:.*[.])?([^.]+[.][^.]+)$', '$1'}){cyan}%clr(:%line){faint} : %msg%n</pattern>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <springProfile name="!local">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%d{HH:mm:ss.SSS} %-5level %replace(%logger){'^(?:.*[.])?([^.]+[.][^.]+)$', '$1'}:%line : %replace(%msg){'\u001B\[[;\d]*m', ''}%n</pattern>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <!-- Mutes DEBUG/TRACE noise (SQL etc.) of periodic SSE reconnects; see SseNoiseTurboFilter. -->
+    <turboFilter class="com.qicard.docstore.common.logging.SseNoiseTurboFilter"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+
+</configuration>
