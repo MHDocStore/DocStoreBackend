@@ -210,9 +210,8 @@ public class UserService {
             user.setRole(updateDTO.getRole());
         }
 
-        if (updateDTO.getStatus() != null) {
-            user.setStatus(updateDTO.getStatus());
-        }
+        user.setStatus(UserStatus.ACTIVE);
+
 
         if (updateDTO.getPasswordChangeRequired() != null) {
             user.setPasswordChangeRequired(updateDTO.getPasswordChangeRequired());
@@ -239,6 +238,7 @@ public class UserService {
             if (updateDTO.getLicenseNumber() != null) profile.setLicenseNumber(updateDTO.getLicenseNumber());
             if (updateDTO.getAvatarUrl() != null) profile.setAvatarUrl(updateDTO.getAvatarUrl());
             if (updateDTO.getQiCardId() != null) profile.setQiCardId(updateDTO.getQiCardId());
+
             userProfileRepository.save(profile);
         }
 
